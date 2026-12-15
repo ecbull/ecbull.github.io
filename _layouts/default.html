@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-{%- if page.url == '/' -%}{%- assign wrap = 'container wide' -%}{%- else -%}{%- assign wrap = 'container' -%}{%- endif %}
+{%- assign wrap = 'container wide' -%}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,6 +13,16 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap">
     <!-- ?v=<build time> makes each deploy fetch the stylesheet fresh (GitHub Pages lets browsers cache it for 10 minutes) -->
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+    <!-- The cross-fade between pages (@view-transition in style.css) is skipped when the tab is hidden. That is fine,
+         so don't let the browser report it as an error. In <head>, to be listening before the page is first shown. -->
+    <script>
+    ["pageswap", "pagereveal"].forEach(function (type) {
+        window.addEventListener(type, function (e) {
+            var t = e.viewTransition;
+            if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+        });
+    });
+    </script>
 </head>
 
 <body{% if page.url == '/' %} class="home"{% endif %}>
@@ -25,20 +35,20 @@
             <span></span>
             <span></span>
         </button>
-        <!-- The three Ca II triplet lines, as on the homepage spectrum -->
+        <!-- Each page's absorption line (Å), as on the homepage spectrum: _scripts/home_spectra.py, PAGES -->
         <nav id="site-nav" aria-label="Main">
             <div class="nav-dropdown">
                 <a href="{{ '/research/' | relative_url }}" class="nav-dropdown-toggle"{% if page.url == '/research/' %} aria-current="page"{% endif %}>Research <sup class="nav-wl">8498</sup></a>
 
                 <div class="nav-dropdown-menu">
-                    <a href="{{ '/research/#research' | relative_url }}">My Research</a>
-                    <a href="{{ '/research/#experiences' | relative_url }}">Research Engagement</a>
-                    <a href="{{ '/research/#projects' | relative_url }}">Projects</a>
+                    <a href="{{ '/research/' | relative_url }}"{% if page.url == '/research/' %} aria-current="page"{% endif %}>My research <sup class="nav-wl">8498</sup></a>
+                    <a href="{{ '/talks/' | relative_url }}"{% if page.url == '/talks/' %} aria-current="page"{% endif %}>Talks &amp; workshops <sup class="nav-wl">8518</sup></a>
+                    <a href="{{ '/projects/' | relative_url }}"{% if page.url == '/projects/' %} aria-current="page"{% endif %}>Projects <sup class="nav-wl">8688</sup></a>
                 </div>
             </div>
             <a href="{{ '/publications/' | relative_url }}"{% if page.url == '/publications/' %} aria-current="page"{% endif %}>Publications <sup class="nav-wl">8542</sup></a>
             <a href="{{ '/emulator/' | relative_url }}"{% if page.url == '/emulator/' %} aria-current="page"{% endif %}>Emulator <sup class="nav-wl">8662</sup></a>
-            <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+            <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About <sup class="nav-wl">8736</sup></a>
         </nav>
     </div>
 </header>

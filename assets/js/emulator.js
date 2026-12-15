@@ -157,7 +157,7 @@ function mountPlayground(root, P, load) {
       <div class="pg-sliders pg-stellar"></div>
       <div class="pg-sliders pg-abund"></div>
       ${tied.length ? `<label class="tie pg-tie"><input type="checkbox" id="pg-tie" checked> Tie ${tiedList} to [α/Fe]</label>
-        <p class="hint">${virt ? `[α/Fe] moves all ${tied.length} together. Untie them to move each element's lines alone, such as calcium's Ca II lines.`
+        <p class="hint">${virt ? `[α/Fe] moves ${['', '', 'both', 'all three', 'all four', 'all five'][tied.length] || 'them all'} together. Untie them to move each element's lines alone, such as calcium's Ca II lines.`
           : 'In this model [α/Fe] sets O, Ne, S, Ar and Ca, so it drives the Ca II triplet. Mg, Si and Ti have their own labels; untie them to move their lines alone.'}</p>` : ''}
       <div class="pg-sliders pg-cno"></div>
       ${coMax != null && iC >= 0 && iO >= 0 ? '<p class="hint warn pg-co" hidden></p>' : ''}

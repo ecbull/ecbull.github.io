@@ -1,0 +1,38 @@
+---
+layout: default
+---
+{%- comment -%}
+A page whose header is a close-up of its own absorption line, with the title inside it (wide screens) or above
+it (phones). Set `line:` in the front matter to a key of PAGES in _scripts/home_spectra.py; the paths come from
+_data/home_spectra.json. The homepage's dive animation (assets/js/home.js) ends on exactly this header.
+{%- endcomment -%}
+{%- assign ln = site.data.home_spectra.pages | where: "key", page.line | first -%}
+<section class="line-banner" data-line="{{ ln.key }}" aria-labelledby="page-title">
+    <svg class="line-banner-svg wide" viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="line-fill-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0A458" stop-opacity="0.2"></stop><stop offset="1" stop-color="#F0A458" stop-opacity="0"></stop></linearGradient></defs>
+        <path d="{{ ln.d }}L1000 340L0 340Z" fill="url(#line-fill-w)"></path>
+        <path class="line-banner-curve" d="{{ ln.d }}" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <svg class="line-banner-svg phone" viewBox="0 0 1000 280" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="line-fill-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0A458" stop-opacity="0.2"></stop><stop offset="1" stop-color="#F0A458" stop-opacity="0"></stop></linearGradient></defs>
+        <path d="{{ ln.dm }}L1000 280L0 280Z" fill="url(#line-fill-p)"></path>
+        <path class="line-banner-curve" d="{{ ln.dm }}" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <p class="line-banner-caption">{{ ln.ion | upcase }} · λ{{ ln.wl }} Å</p>
+    <h1 id="page-title" class="line-banner-title"><span>{{ ln.name }}</span></h1>
+    <a class="line-banner-back" href="{{ '/' | relative_url }}">← Back to the spectrum</a>
+    <p class="line-banner-readout">{{ ln.readout }}</p>
+</section>
+<script>
+/* Arriving from the homepage's dive into this line: let the page rise in under the header (assets/js/line.js) */
+try {
+    var dive = JSON.parse(sessionStorage.getItem("dive") || "null");
+    if (dive && dive.key === "{{ ln.key }}" && Date.now() - dive.t < 60000 && !dive.arrived && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.documentElement.classList.add("dive-in");
+} catch (e) {}
+</script>
+
+<div class="container wide line-content">
+    {{ content }}
+</div>
+<script src="{{ '/assets/js/line.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

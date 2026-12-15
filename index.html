@@ -3,6 +3,17 @@ layout: default
 ---
 {%- assign spec = site.data.home_spectra -%}
 {%- assign first = spec.stars | first -%}
+<script>
+/* Coming back from a line page's "Back to the spectrum": keep the page hidden until home.js has put the zoomed-in line
+   over it, so it can zoom back out (a timeout shows it anyway if that never happens) */
+try {
+    var dive = JSON.parse(sessionStorage.getItem("dive") || "null");
+    if (dive && dive.back && Date.now() - dive.t < 10000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("dive-back");
+        setTimeout(function () { document.documentElement.classList.remove("dive-back"); }, 3000);
+    }
+} catch (e) {}
+</script>
 
 <section class="hero">
 <div class="hero-scrim">
@@ -23,7 +34,7 @@ layout: default
     </div>
 
     <!-- A live spectrum from the emulator: precomputed by _scripts/home_spectra.py into _data/home_spectra.json -->
-    <section class="spectrum" aria-label="Interactive spectrum">
+    <section class="spectrum" id="spectrum" aria-label="Interactive spectrum">
         <div class="spectrum-head">
             <p class="kicker">Ca II triplet · 8440–8785 Å · emulated, not observed</p>
             <div class="star-chips" role="group" aria-label="Example stars" hidden>
@@ -33,23 +44,29 @@ layout: default
             </div>
         </div>
 
+        <!-- Each label opens its page by zooming into its line (assets/js/home.js); the lines are PAGES in _scripts/home_spectra.py -->
         <div class="line-labels">
-            <a class="line-label" href="{{ '/research/' | relative_url }}" aria-label="Research (Ca II 8498)" style="left: {{ spec.lines[0].pct }}%"><span class="ion">Ca II </span>8498<span class="dest">Research →</span></a>
-            <a class="line-label" href="{{ '/publications/' | relative_url }}" aria-label="Publications (Ca II 8542)" style="left: {{ spec.lines[1].pct }}%"><span class="ion">Ca II </span>8542<span class="dest">Publications →</span></a>
-            <a class="line-label" href="{{ '/emulator/' | relative_url }}" aria-label="Emulator (Ca II 8662)" style="left: {{ spec.lines[2].pct }}%"><span class="ion">Ca II </span>8662<span class="dest">Emulator →</span></a>
+            {%- for p in spec.pages %}{% if p.place == "above" %}
+            <a class="line-label" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span>{{ p.wl4 }}<span class="dest">{{ p.label }} →</span></a>
+            {%- endif %}{% endfor %}
         </div>
         <div class="spectrum-plot">
             <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
                 <line class="spectrum-continuum" x1="0" x2="1000" y1="{{ spec.continuum_y }}" y2="{{ spec.continuum_y }}" vector-effect="non-scaling-stroke"></line>
-                {%- for line in spec.lines %}
-                <line class="spectrum-line" x1="{{ line.x }}" x2="{{ line.x }}" y1="0" y2="200" vector-effect="non-scaling-stroke"></line>
+                {%- for p in spec.pages %}
+                <line class="spectrum-line{% if p.place == 'below' %} minor{% endif %}" x1="{{ p.x }}" x2="{{ p.x }}" y1="0" y2="200" vector-effect="non-scaling-stroke"></line>
                 {%- endfor %}
                 <path class="spectrum-flux" d="{{ first.d }}" vector-effect="non-scaling-stroke"></path>
             </svg>
         </div>
+        <div class="line-labels below">
+            {%- for p in spec.pages %}{% if p.place == "below" %}
+            <a class="line-label" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span>{{ p.wl4 }}<span class="dest">{{ p.label }} →</span></a>
+            {%- endif %}{% endfor %}
+        </div>
         <div class="spectrum-foot">
             <p class="star-meta">{{ first.meta }}</p>
-            <p>A live spectrum from my neural-network emulator of Korg. Pick a star, or <a href="{{ '/emulator/' | relative_url }}">tune all nine labels →</a></p>
+            <p>A live spectrum from my neural-network emulator of Korg. Pick a star, or <a href="{{ '/emulator/' | relative_url }}">tune all eleven labels →</a></p>
         </div>
     </section>
 
@@ -95,7 +112,7 @@ layout: default
             <span class="work-meta">Neural net · PCA · Korg<br>Live demo</span>
             <span class="work-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="work-row" href="{{ '/research/#remus' | relative_url }}">
+        <a class="work-row" href="{{ '/projects/#remus' | relative_url }}">
             <span class="work-num">03</span>
             <span>
                 <span class="work-title">ReMUS</span>
@@ -136,4 +153,5 @@ layout: default
 
 
 <script type="application/json" id="spectra-data">{{ spec.stars | jsonify }}</script>
+<script type="application/json" id="dive-data">{{ spec.dive | jsonify }}</script>
 <script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
