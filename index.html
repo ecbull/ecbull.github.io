@@ -1,0 +1,139 @@
+---
+layout: default
+---
+{%- assign spec = site.data.home_spectra -%}
+{%- assign first = spec.stars | first -%}
+
+<section class="hero">
+<div class="hero-scrim">
+<div class="container wide">
+
+    <div class="hero-intro">
+        <p class="kicker">Galactic archaeology · Stellar spectroscopy · Machine learning</p>
+        <h1>Ethan Bull</h1>
+        <p class="hero-lede">
+            PhD student at Macquarie University, reading the history of the Milky Way in the
+            absorption lines of its stars, and using machine learning to get more out of every spectrum.
+        </p>
+        <div class="hero-links">
+            {%- for link in site.links %}
+            <a href="{{ link.url }}">{{ link.name }} ↗</a>
+            {%- endfor %}
+        </div>
+    </div>
+
+    <!-- A live spectrum from the emulator: precomputed by _scripts/home_spectra.py into _data/home_spectra.json -->
+    <section class="spectrum" aria-label="Interactive spectrum">
+        <div class="spectrum-head">
+            <p class="kicker">Ca II triplet · 8440–8785 Å · emulated, not observed</p>
+            <div class="star-chips" role="group" aria-label="Example stars" hidden>
+                {%- for star in spec.stars %}
+                <button class="star-chip" type="button" data-star="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ star.name }}</button>
+                {%- endfor %}
+            </div>
+        </div>
+
+        <div class="line-labels">
+            <a class="line-label" href="{{ '/research/' | relative_url }}" aria-label="Research (Ca II 8498)" style="left: {{ spec.lines[0].pct }}%"><span class="ion">Ca II </span>8498<span class="dest">Research →</span></a>
+            <a class="line-label" href="{{ '/publications/' | relative_url }}" aria-label="Publications (Ca II 8542)" style="left: {{ spec.lines[1].pct }}%"><span class="ion">Ca II </span>8542<span class="dest">Publications →</span></a>
+            <a class="line-label" href="{{ '/emulator/' | relative_url }}" aria-label="Emulator (Ca II 8662)" style="left: {{ spec.lines[2].pct }}%"><span class="ion">Ca II </span>8662<span class="dest">Emulator →</span></a>
+        </div>
+        <div class="spectrum-plot">
+            <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+                <line class="spectrum-continuum" x1="0" x2="1000" y1="{{ spec.continuum_y }}" y2="{{ spec.continuum_y }}" vector-effect="non-scaling-stroke"></line>
+                {%- for line in spec.lines %}
+                <line class="spectrum-line" x1="{{ line.x }}" x2="{{ line.x }}" y1="0" y2="200" vector-effect="non-scaling-stroke"></line>
+                {%- endfor %}
+                <path class="spectrum-flux" d="{{ first.d }}" vector-effect="non-scaling-stroke"></path>
+            </svg>
+        </div>
+        <div class="spectrum-foot">
+            <p class="star-meta">{{ first.meta }}</p>
+            <p>A live spectrum from my neural-network emulator of Korg. Pick a star, or <a href="{{ '/emulator/' | relative_url }}">tune all nine labels →</a></p>
+        </div>
+    </section>
+
+</div>
+</div>
+</section>
+
+
+<section class="container wide interests home-section" id="interests">
+    <p class="kicker">01 — Interests</p>
+    <div class="interests-body">
+        <p class="statement">
+            I want spectral analysis to be faster and more robust, using data-driven models like
+            <em>The Cannon</em>, and to do Galactic archaeology on the biggest spectroscopic surveys.
+        </p>
+        <p class="more">
+            I also use statistical methods such as PCA and t-SNE to find structure in survey data.
+            I'm a member of the 4MOST S1 Milky Way Halo Survey, S<sup>5</sup>, and GALAH collaborations.
+        </p>
+        <p class="read-on"><a href="{{ '/research/' | relative_url }}">More about my research →</a></p>
+    </div>
+</section>
+
+
+<section class="container wide home-section" aria-labelledby="work-h">
+    <p class="kicker" id="work-h">02 — Featured work</p>
+    <div class="work-list">
+        <a class="work-row" href="{{ '/research/#cannon-project' | relative_url }}">
+            <span class="work-num">01</span>
+            <span>
+                <span class="work-title">Maximising the scientific returns of spectroscopic surveys</span>
+                <span class="work-desc">Applying <em>The Cannon</em> to archival AAOmega spectra, and AAOmega spectra taken for the S5 survey.</span>
+            </span>
+            <span class="work-meta">The Cannon · AAOmega<br>2025 — now</span>
+            <span class="work-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="work-row" href="{{ '/emulator/' | relative_url }}">
+            <span class="work-num">02</span>
+            <span>
+                <span class="work-title">Spectrum emulator</span>
+                <span class="work-desc">A neural network standing in for the Korg synthesis code, running live in your browser.</span>
+            </span>
+            <span class="work-meta">Neural net · PCA · Korg<br>Live demo</span>
+            <span class="work-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="work-row" href="{{ '/research/#remus' | relative_url }}">
+            <span class="work-num">03</span>
+            <span>
+                <span class="work-title">ReMUS</span>
+                <span class="work-desc">A reduction pipeline for echelle spectra from the Macquarie University spectrograph.</span>
+            </span>
+            <span class="work-meta">Echelle reduction<br>On GitHub</span>
+            <span class="work-arrow" aria-hidden="true">→</span>
+        </a>
+    </div>
+</section>
+
+
+<section class="container wide home-section" aria-labelledby="so-far-h">
+    <p class="kicker" id="so-far-h" style="margin-bottom: 32px">03 — So far</p>
+    <div class="so-far">
+        <div class="so-far-item">
+            <p class="so-far-when">2019 — 2023</p>
+            <p class="so-far-what">BSc (Hons) in Astronomy</p>
+            <p class="so-far-where">University of Canterbury</p>
+        </div>
+        <div class="so-far-item">
+            <p class="so-far-when">2024</p>
+            <p class="so-far-what">NZ Prime Minister's Scholarship for Latin America</p>
+            <p class="so-far-where">Award</p>
+        </div>
+        <div class="so-far-item">
+            <p class="so-far-when">2024 — 2025</p>
+            <p class="so-far-what">MSc in Astronomy</p>
+            <p class="so-far-where">University of Canterbury</p>
+        </div>
+        <div class="so-far-item">
+            <p class="so-far-when">2025 — now</p>
+            <p class="so-far-what">PhD in Astronomy</p>
+            <p class="so-far-where">Macquarie University, Sydney</p>
+        </div>
+    </div>
+</section>
+
+
+<script type="application/json" id="spectra-data">{{ spec.stars | jsonify }}</script>
+<script src="{{ '/assets/js/home.js' | relative_url }}" defer></script>

@@ -9,3 +9,16 @@ header_pages:
   - about.md
   - research.md
   - publications.md
+
+# Contact links: shown in the homepage hero and in every page's footer.
+links:
+  - name: Email
+    url: mailto:ethan.bull@hdr.mq.edu.au
+  - name: GitHub
+    url: https://github.com/iBexal
+  - name: ORCID
+    url: https://orcid.org/0009-0000-5954-1862
+  - name: Scholar
+    url: https://scholar.google.com/citations?user=EMgR0bcAAAAJ&hl=en
+  - name: LinkedIn
+    url: https://www.linkedin.com/in/ethan-bull-281878246/
