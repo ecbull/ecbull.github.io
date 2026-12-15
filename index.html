@@ -36,7 +36,10 @@ try {
     <!-- A live spectrum from the emulator: precomputed by _scripts/home_spectra.py into _data/home_spectra.json -->
     <section class="spectrum" id="spectrum" aria-label="Interactive spectrum">
         <div class="spectrum-head">
-            <p class="kicker">Ca II triplet · 8440-8785 Å · emulated</p>
+            <div>
+                <p class="kicker">Ca II triplet · 8440-8785 Å · emulated</p>
+                <p class="spectrum-prompt">Each labelled line is a page: pick one to dive in.</p>
+            </div>
             <div class="star-chips" role="group" aria-label="Example stars" hidden>
                 {%- for star in spec.stars %}
                 <button class="star-chip" type="button" data-star="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ star.name }}</button>
@@ -47,7 +50,7 @@ try {
         <!-- Each label opens its page by zooming into its line (assets/js/home.js); the lines are PAGES in _scripts/home_spectra.py -->
         <div class="line-labels">
             {%- for p in spec.pages %}{% if p.place == "above" %}
-            <a class="line-label" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span>{{ p.wl4 }}<span class="dest">{{ p.label }} →</span></a>
+            <a class="line-label{% if p.pct > 75 %} end{% endif %}" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span><span class="wl">{{ p.wl4 }}</span><span class="dest">{{ p.label }}<span class="arrow"> →</span></span></a>
             {%- endif %}{% endfor %}
         </div>
         <div class="spectrum-plot">
@@ -61,7 +64,7 @@ try {
         </div>
         <div class="line-labels below">
             {%- for p in spec.pages %}{% if p.place == "below" %}
-            <a class="line-label" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span>{{ p.wl4 }}<span class="dest">{{ p.label }} →</span></a>
+            <a class="line-label{% if p.pct > 75 %} end{% endif %}" href="{{ p.url | relative_url }}" data-line="{{ p.key }}" aria-label="{{ p.name }} ({{ p.ion }} {{ p.wl4 }})" style="left: {{ p.pct }}%"><span class="ion">{{ p.ion }} </span><span class="wl">{{ p.wl4 }}</span><span class="dest">{{ p.label }}<span class="arrow"> →</span></span></a>
             {%- endif %}{% endfor %}
         </div>
         <div class="spectrum-foot">

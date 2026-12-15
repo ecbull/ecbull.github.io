@@ -78,6 +78,6 @@ permalink: /research/
 </article>
 
 <nav class="line-links" aria-label="More">
-    <a href="{{ '/talks/' | relative_url }}"><span class="line-links-wl">Ti I 8518</span>Talks &amp; workshops →</a>
+    <a href="{{ '/talks/' | relative_url }}"><span class="line-links-wl">Si I 8556</span>Talks &amp; workshops →</a>
     <a href="{{ '/projects/' | relative_url }}"><span class="line-links-wl">Fe I 8688</span>Other projects →</a>
 </nav>

@@ -29,12 +29,12 @@ PHONE_TOP = 0.5           # on phones every header line hangs below the title: i
 N_BANNER = 300            # points per header path
 
 # One line per page. W is the zoom window's half-width in Å, chosen so the title fits inside the line on wide
-# screens; top > 0 drops the line below the title instead (Ti I is too narrow for "Talks & workshops").
+# screens; top > 0 drops the line below the title instead (Si I is too narrow for "Talks & workshops").
 # place: the label sits above the homepage plot (main pages) or below it (smaller pages).
 PAGES = [
     dict(key="research", name="Research", url="/research/", ion="Ca II", wl="8498.02", W=2.7, star="Sun", place="above"),
-    dict(key="talks", name="Talks & workshops", label="Talks", url="/talks/", ion="Ti I", wl="8518", W=2.1,
-         star="Red giant", place="below", top=0.46),
+    dict(key="talks", name="Talks & workshops", label="Talks", url="/talks/", ion="Si I", wl="8556.78", W=2.1,
+         star="Sun", place="below", top=0.46),
     dict(key="publications", name="Publications", url="/publications/", ion="Ca II", wl="8542.09", W=5.9, star="Sun", place="above"),
     dict(key="emulator", name="Emulator", url="/emulator/", ion="Ca II", wl="8662.14", W=4.6, star="Sun", place="above"),
     dict(key="projects", name="Projects", url="/projects/", ion="Fe I", wl="8688.62", W=1.6, star="Sun", place="below"),
