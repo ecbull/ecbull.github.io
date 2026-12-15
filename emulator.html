@@ -5,7 +5,8 @@ permalink: /emulator/
 ---
 <link rel="stylesheet" href="{{ '/assets/css/emulator.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <!-- This page is yours to edit: build.py --site only creates it when it is missing and otherwise updates
-     assets/css/emulator.css, assets/js/emulator.js and assets/data/emulator.json.
+     assets/css/emulator.css, assets/js/emulator.js and assets/data/emulator_red.json + emulator_blue.json
+     (the blue file is fetched only when someone picks the blue arm).
      ?v=<build time> on those three links makes every deploy fetch them fresh, so a browser never mixes a cached
      old file with a new one (GitHub Pages lets browsers cache them for 10 minutes). -->
 
@@ -14,31 +15,34 @@ permalink: /emulator/
 <p class="lede">A neural network that stands in for a stellar spectral synthesis code, running live in your browser.</p>
 
 <p>I fit low signal-to-noise spectra of stars in globular clusters and stellar streams observed with the AAOmega spectrograph
-  on the Anglo-Australian Telescope. Its red arm covers the infrared Ca triplet, 8440 - 8785 Å, at a resolving power of about 10,500. 
+  on the Anglo-Australian Telescope. Its red arm covers the infrared Ca triplet, 8440 - 8785 Å, at a resolving power of about 10,500,
+  and its blue arm covers 3800 - 5700 Å at about 1,300.
   Fitting one spectrum properly can take hundreds of model spectra and many time-expensive iterations, 
   so I train an emulator once and fit quickly with that.</p>
 
-<!-- <p>This emulator learned from about 6 000 spectra computed with <a href="https://github.com/ajwheeler/Korg.jl">Korg</a>, 
-  MARCS model atmospheres and a line list calibrated on the Sun and Arcturus. 
-  It takes nine stellar labels: effective temperature, surface gravity, metallicity, micro- and macroturbulence, 
-  and the α-element abundances, with magnesium, silicon and titanium free to differ from the rest. 
-  A principal component analysis reduces each 1 414-pixel spectrum to 111 numbers, 
-  and a network with three hidden layers of 256 neurons predicts those numbers from the labels. 
-  One evaluation takes a few milliseconds here, against about 3.5 seconds for a Korg synthesis of the same window.</p> -->
+<!-- <p>Each arm's emulator learned from about 13 000 spectra computed with <a href="https://github.com/ajwheeler/Korg.jl">Korg</a>
+  and MARCS model atmospheres. 
+  It takes eleven stellar labels: effective temperature, surface gravity, metallicity, microturbulence,
+  and the abundances of magnesium, silicon, calcium, titanium, carbon, nitrogen and oxygen.
+  A principal component analysis reduces each spectrum to a few hundred numbers (115 for the 1 414 red pixels, 256 for the 1 832 blue ones),
+  and a network of 128-neuron hidden layers with skip connections (eight in the red, ten in the blue) predicts those numbers from the labels.
+  One evaluation takes a few milliseconds here, against seconds for a Korg synthesis of the same window.</p> -->
 
-<p>Move the sliders to change the star. Lower K to keep only the first principal components and see how much of the spectrum they carry; the bars show the network's outputs, one per component. This is work in progress: the emulator is still being validated.</p>
+<p>Pick an arm, then move the sliders to change the star. Lower K to keep only the first principal components and see how much of the spectrum they carry; the bars show the network's outputs, one per component. This is work in progress: the emulator is still being validated.</p>
 
-<div class="play" id="play-root" data-src="{{ '/assets/data/emulator.json' | relative_url }}?v={{ site.time | date: '%s' }}"><p class="loading">Loading the emulator (about 2 MB)…</p></div>
+<div class="play" id="play-root" data-src="{{ '/assets/data/emulator_red.json' | relative_url }}?v={{ site.time | date: '%s' }}"><p class="loading">Loading the emulator (about 1.6 MB)…</p></div>
 
 <h2>What to look for</h2>
 <ul>
-  <li>The three Ca II triplet lines (dashed lines at 8498, 8542, and 8662 Å) dominate. They strengthen with metallicity and with [α/Fe], which in this model sets the calcium abundance.</li>
-  <li>Untie [Mg/Fe], [Si/Fe] and [Ti/Fe] to move their lines on their own, for example the Si I lines near 8728, 8742, and 8752 Å.</li>
+  <li>In the red arm the three Ca II triplet lines (dashed lines at 8498, 8542, and 8662 Å) dominate. They strengthen with metallicity and with [Ca/Fe], which [α/Fe] moves along with Mg, Si and Ti.</li>
+  <li>Untie the α elements to move their lines on their own, for example the Si I lines near 8728, 8742, and 8752 Å.</li>
   <li>In hotter stars the hydrogen Paschen lines appear, such as P12 at 8750 Å.</li>
-  <li>Ten principal components already reproduce the spectrum to about 0.4% of the continuum; all 111 reach 0.01%.</li>
+  <li>The blue arm is crowded with lines. The dashed ones are Ca II K and H, Hδ, the G band, Hγ, Hβ and Mg b. In a cool giant, raise [C/Fe] to deepen the CH G band near 4300 Å and the C<sub>2</sub> band at 5165 Å, or [N/Fe] to deepen the CN bands at 3883 and 4215 Å.</li>
+  <li>The training spectra stop at [C/Fe] − [O/Fe] = 0.45 (C/O about 1.6); past that the page warns that the emulator is extrapolating.</li>
+  <li>In the red arm ten principal components already reproduce the spectrum to about 0.4% of the continuum, and all 115 reach 0.01%. The blue arm needs all 256 to reach 0.04%.</li>
 </ul>
 
-<p class="credits">Spectral synthesis: Korg (Wheeler et al. 2023). Model atmospheres: MARCS (Gustafsson et al. 2008). Line list: Gaia-ESO (Heiter et al. 2021), recalibrated on the Sun and Arcturus.</p>
+<p class="credits">Spectral synthesis: Korg (Wheeler et al. 2023). Model atmospheres: MARCS (Gustafsson et al. 2008). Line lists: Gaia-ESO (Heiter et al. 2021), recalibrated on the Sun and Arcturus in the red arm; Gaia-ESO and VALD (Ryabchikova et al. 2015) in the blue.</p>
 </div>
 
 <script src="{{ '/assets/js/emulator.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

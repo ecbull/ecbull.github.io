@@ -136,4 +136,4 @@ layout: default
 
 
 <script type="application/json" id="spectra-data">{{ spec.stars | jsonify }}</script>
-<script src="{{ '/assets/js/home.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

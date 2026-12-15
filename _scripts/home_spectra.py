@@ -1,8 +1,8 @@
 """Precompute the homepage spectra from the browser emulator.
 
-Runs the network in assets/data/emulator.json for each of its example stars and writes
+Runs the red-arm network in assets/data/emulator_red.json for each of its example stars and writes
 _data/home_spectra.json: one SVG path per star (viewBox 0 0 1000 200) plus a label line.
-The homepage inlines these, so it never has to download the 2 MB emulator.
+The homepage inlines these, so it never has to download the 1.6 MB emulator.
 
 Re-run after rebuilding the emulator:  python3 _scripts/home_spectra.py
 (Jekyll skips folders that start with an underscore, so this script is not published.)
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "assets" / "data" / "emulator.json"
+SRC = ROOT / "assets" / "data" / "emulator_red.json"
 OUT = ROOT / "_data" / "home_spectra.json"
 
 N_POINTS = 480            # points per path; the minimum in each bin is kept so line cores stay deep
@@ -34,12 +34,18 @@ def main():
     cs = f32(d["coef_scale"])
     layers = [(f32(L["W"]).reshape(L["n_in"], L["n_out"]), f32(L["b"])) for L in d["layers"]]
     lo, hi = np.array(d["lo"]), np.array(d["hi"])
+    residual, last = d.get("residual", False), len(layers) - 1
 
     def emulate(theta):   # same maths as emulate() in assets/js/emulator.js
         h = (np.array(theta) - lo) / (hi - lo) - 0.5
         for i, (W, b) in enumerate(layers):
             s = h @ W + b
-            h = s / (1 + np.exp(-s)) if i < len(layers) - 1 else s
+            if i == last:
+                h = s
+            elif residual and i > 0:   # skip connection: x + silu(x W + b)
+                h = h + s / (1 + np.exp(-s))
+            else:
+                h = s / (1 + np.exp(-s))
         return mean + (h * cs) @ V
 
     bins = np.array_split(np.arange(len(wl)), N_POINTS)
@@ -57,10 +63,12 @@ def main():
         return ("+" if v >= 0 else "−") + f"{abs(v):.{nd}f}"
 
     presets = sorted(d["presets"], key=lambda p: p["name"] != d["start"])   # the start star first
+    labels = d["labels"]
+    ia = labels.index("ALPHA_FE") if "ALPHA_FE" in labels else labels.index(d["alpha"][0])   # [α/Fe], or the first α element
     stars = []
     for p in presets:
         t = p["theta"]
-        meta = f"Teff {t[0]:.0f} K · log g {t[1]:.2f} · [Fe/H] {sign(t[2], 1)} · [α/Fe] {sign(t[5], 1)}"
+        meta = f"Teff {t[0]:.0f} K · log g {t[1]:.2f} · [Fe/H] {sign(t[2], 1)} · [α/Fe] {sign(t[ia], 1)}"
         stars.append({"name": p["name"], "meta": meta, "d": path(emulate(t))})
 
     lines = [{"wl": w, "x": round((w - WL_LO) / (WL_HI - WL_LO) * 1000, 1),

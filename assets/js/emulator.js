@@ -1,5 +1,5 @@
 // Spectrum emulator page: built by emulator_project/spectrophot/explainer/build.py from charts.js and
-// playground.js; the data (assets/data/emulator.json) comes from make_data.py. Do not edit here.
+// playground.js; the data (assets/data/emulator_<arm>.json) comes from make_data.py. Do not edit here.
 (function () {
 'use strict';
 // Small SVG chart helpers shared by the explainer page and the website's emulator page (build.py inlines
@@ -95,30 +95,44 @@ const resizeObs = new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTi
 function chart(host, fn) { if (typeof host === 'string') host = document.getElementById(host); if (!host) return () => {};
   const r = () => fn(host); renders.push([host, r]); r(); lastW.set(host, host.clientWidth); resizeObs.observe(host); return r; }
 
-// Emulator playground: runs an sfit emulator (PCA basis + network, from make_data.py's `play` block) in the
-// browser. Shared by the explainer page and the website's emulator page; needs charts.js. Everything is
-// local to mountPlayground so it can sit inside another page's script.
-function mountPlayground(root, P) {
+// Emulator playground: runs a MISFIT emulator (PCA basis + network, from make_data.py's `play` block or one arm of
+// its website block) in the browser. Shared by the explainer page and the website's emulator page; needs charts.js.
+// Everything is local to mountPlayground so it can sit inside another page's script. Given P.arms and load(file)
+// (a Promise of another arm's block), it shows an arm toggle and fetches each arm once, when first picked; the arms
+// share their labels, so the star stays as it is.
+function mountPlayground(root, P, load) {
   const INFO = {   // display name, unit, slider step, decimals
     TEFF: ['Teff', 'K', 10, 0], LOGG: ['log g', '', 0.01, 2], FE_H: ['[Fe/H]', '', 0.01, 2], VMICRO: ['vmic', 'km/s', 0.01, 2],
     VMACRO: ['vmac', 'km/s', 0.1, 1], ALPHA_FE: ['[α/Fe]', '', 0.01, 2], MG_FE: ['[Mg/Fe]', '', 0.01, 2], SI_FE: ['[Si/Fe]', '', 0.01, 2],
-    TI_FE: ['[Ti/Fe]', '', 0.01, 2] };
-  const CAT = [8498.02, 8542.09, 8662.14];
-  const ABUND = ['ALPHA_FE', 'MG_FE', 'SI_FE', 'TI_FE'];
+    CA_FE: ['[Ca/Fe]', '', 0.01, 2], TI_FE: ['[Ti/Fe]', '', 0.01, 2], C_FE: ['[C/Fe]', '', 0.01, 2], N_FE: ['[N/Fe]', '', 0.01, 2],
+    O_FE: ['[O/Fe]', '', 0.01, 2] };
+  const CAT = [8498.02, 8542.09, 8662.14];   // the lines drawn dashed when the block names none (P.marks)
+  const GROUP = { ALPHA_FE: '.pg-abund', MG_FE: '.pg-abund', SI_FE: '.pg-abund', CA_FE: '.pg-abund', TI_FE: '.pg-abund',
+    C_FE: '.pg-cno', N_FE: '.pg-cno', O_FE: '.pg-cno' };   // the slider groups; the rest go in .pg-stellar
   const d0 = Math.max(0, P.presets.findIndex(p => p.name === P.start));   // the example star it opens on   // grouped below the spectrum on phones (playground.css)
   const decode = p => ({ n: p.n_pix, K: p.K, lo: p.lo, hi: p.hi, mean: f32(p.mean), V: f32(p.V), cs: f32(p.coef_scale),
+    res: !!p.residual, WL: p.wl ? f32(p.wl) : null, marks: p.marks || CAT,
     layers: p.layers.map(L => ({ n_in: L.n_in, n_out: L.n_out, W: f32(L.W), b: f32(L.b) })) });
-  const E = decode(P), C = P.compare ? decode(P.compare) : null;
-  const n = E.n, K = E.K, labels = P.labels, nl = labels.length;
-  const WL = f32(P.wl), wl = Array.from(WL), TRAIN = P.train ? f32(P.train) : null;   // training labels: optional (not on the website)
-  const split = ['MG_FE', 'SI_FE', 'TI_FE'].map(k => labels.indexOf(k)).filter(i => i >= 0), ia = labels.indexOf('ALPHA_FE');
+  const C = P.compare ? decode(P.compare) : null, labels = P.labels, nl = labels.length;
+  const arms = P.arms && load ? P.arms : null, models = { [P.arm || '']: decode(P) };
+  let cur = P.arm || '', E, n, K, WL, wl;   // the arm on show and its model, pixels, components and wavelengths
+  const useModel = M => { E = M; n = M.n; K = M.K; WL = M.WL; wl = Array.from(WL); };
+  useModel(models[cur]);
+  const TRAIN = P.train ? f32(P.train) : null;   // training labels: optional (not on the website)
+  // [α/Fe]: a label of its own (the 9-label model: Mg, Si, Ti tied to it), or, in a model without one, a control the
+  // playground adds that moves P.alpha (Mg, Si, Ca, Ti) together until untied
+  const ia = labels.indexOf('ALPHA_FE'), virt = ia < 0 && !!P.alpha;
+  const tied = (ia >= 0 ? ['MG_FE', 'SI_FE', 'TI_FE'] : P.alpha || []).map(k => labels.indexOf(k)).filter(i => i >= 0);
+  const tiedNames = tied.map(i => INFO[labels[i]][0]), tiedList = tiedNames.slice(0, -1).join(', ') + ' and ' + tiedNames[tiedNames.length - 1];
+  const iC = labels.indexOf('C_FE'), iO = labels.indexOf('O_FE'), coMax = P.c_minus_o_max;
   const Ang = v => v.toFixed(1) + ' Å';
 
   function emulate(M, theta, kKeep) {
     let h = theta.map((t, i) => (t - M.lo[i]) / (M.hi[i] - M.lo[i]) - 0.5);
-    M.layers.forEach((L, li) => { const o = new Float64Array(L.n_out);
+    const last = M.layers.length - 1;
+    M.layers.forEach((L, li) => { const o = new Float64Array(L.n_out), skip = M.res && li > 0 && li < last;   // residual: x + silu(x W + b)
       for (let j = 0; j < L.n_out; j++) { let s = L.b[j]; for (let i = 0; i < L.n_in; i++) s += h[i] * L.W[i * L.n_out + j];
-        o[j] = li < M.layers.length - 1 ? s / (1 + Math.exp(-s)) : s; }
+        o[j] = li < last ? s / (1 + Math.exp(-s)) + (skip ? h[j] : 0) : s; }
       h = o; });
     const raw = h, c = Array.from(raw, (v, k) => v * M.cs[k]);
     const full = new Float64Array(M.n), part = new Float64Array(M.n);
@@ -137,11 +151,16 @@ function mountPlayground(root, P) {
   // ---- controls and chart hosts
   root.innerHTML = `<div class="play-grid">
     <div class="controls">
+      ${arms ? `<div class="pg-arms"><div class="seg" role="group" aria-label="Spectrograph arm">${arms.map(a => `<button type="button" data-arm="${a.key}" aria-pressed="${a.key === cur}">${a.name}</button>`).join('')}</div>
+        <p class="hint pg-arm-title" aria-live="polite"></p></div>` : ''}
       <div class="presets" role="group" aria-label="Example stars">${P.presets.map((p, i) => `<button class="chip" type="button" data-preset="${i}" aria-pressed="${i === d0}">${p.name}</button>`).join('')}</div>
       <div class="pg-sliders pg-stellar"></div>
       <div class="pg-sliders pg-abund"></div>
-      ${split.length ? `<label class="tie pg-tie"><input type="checkbox" id="pg-tie" checked> Tie [Mg/Fe], [Si/Fe] and [Ti/Fe] to [α/Fe]</label>
-        <p class="hint">In this model [α/Fe] sets O, Ne, S, Ar and Ca, so it drives the Ca II triplet. Mg, Si and Ti have their own labels; untie them to move their lines alone.</p>` : ''}
+      ${tied.length ? `<label class="tie pg-tie"><input type="checkbox" id="pg-tie" checked> Tie ${tiedList} to [α/Fe]</label>
+        <p class="hint">${virt ? `[α/Fe] moves all ${tied.length} together. Untie them to move each element's lines alone, such as calcium's Ca II lines.`
+          : 'In this model [α/Fe] sets O, Ne, S, Ar and Ca, so it drives the Ca II triplet. Mg, Si and Ti have their own labels; untie them to move their lines alone.'}</p>` : ''}
+      <div class="pg-sliders pg-cno"></div>
+      ${coMax != null && iC >= 0 && iO >= 0 ? '<p class="hint warn pg-co" hidden></p>' : ''}
       <div class="ctl k"><div class="row"><label for="pg-k">Components kept, K</label><span class="val"><input class="num" type="number" step="any" min="1" max="${K}" id="pg-num-k" aria-label="Components kept, K"></span></div><input type="range" id="pg-k" min="1" max="${K}" step="1" value="${K}"></div>
       ${C ? `<label class="tie pg-cmp"><input type="checkbox" id="pg-cmp"> ${P.compare.title}</label>` : ''}
     </div>
@@ -149,7 +168,7 @@ function mountPlayground(root, P) {
       <div class="pg-legend-row"><div class="legend" id="pg-legend"></div><label class="tie pg-autoy"><input type="checkbox" id="pg-autoy" checked> Auto-scale y-axis</label></div>
       <div class="chart" id="pg-spec"></div>
       <div class="chart" id="pg-res"></div>
-      <p class="ctitle pg-bars-title">Network outputs: c<sub>k</sub> / scale<sub>k</sub> for each of the ${K} components</p>
+      <p class="ctitle pg-bars-title">Network outputs: c<sub>k</sub> / scale<sub>k</sub> for each of the <span class="pg-kn">${K}</span> components</p>
       <div class="chart" id="pg-bars"></div>
       <div class="readout" id="pg-readout"></div>
     </div></div>`;
@@ -158,10 +177,18 @@ function mountPlayground(root, P) {
     const w = document.createElement('div'); w.className = 'ctl';
     w.innerHTML = `<div class="row"><label for="pg-sl-${i}">${name}</label><span class="val"><input class="num" type="number" step="any" min="${E.lo[i]}" max="${E.hi[i]}" id="pg-num-${i}" aria-label="${name} value">${unit ? `<span class="unit">${unit}</span>` : ''}</span></div>` +
       `<input type="range" id="pg-sl-${i}" min="${E.lo[i]}" max="${E.hi[i]}" step="${step}" value="${P.presets[d0].theta[i]}">`;
-    q(ABUND.includes(lab) ? '.pg-abund' : '.pg-stellar').appendChild(w); return w.querySelector('input[type=range]'); });
+    q(GROUP[lab] || '.pg-stellar').appendChild(w); return w.querySelector('input[type=range]'); });
   const kIn = q('#pg-k'), tie = q('#pg-tie'), cmp = q('#pg-cmp'), autoY = q('#pg-autoy');
   const nums = labels.map((_, i) => q('#pg-num-' + i)), kNum = q('#pg-num-k');
   const decs = labels.map(lab => (INFO[lab] || [0, 0, 0, 2])[3]);
+  let aIn = ia >= 0 ? inputs[ia] : null, aNum = ia >= 0 ? nums[ia] : null;
+  if (virt) {   // the added [α/Fe] control, first among the abundances; its range is the one all tied labels share
+    const lo = Math.max(...tied.map(i => E.lo[i])), hi = Math.min(...tied.map(i => E.hi[i])), w = document.createElement('div');
+    w.className = 'ctl';
+    w.innerHTML = `<div class="row"><label for="pg-sl-a">[α/Fe]</label><span class="val"><input class="num" type="number" step="any" min="${lo}" max="${hi}" id="pg-num-a" aria-label="[α/Fe] value"></span></div>` +
+      `<input type="range" id="pg-sl-a" min="${lo}" max="${hi}" step="0.01" value="${P.presets[d0].theta[tied[0]]}">`;
+    q('.pg-abund').prepend(w); aIn = q('#pg-sl-a'); aNum = q('#pg-num-a');
+  }
   let S = null;
 
   const drawSpec = chart(q('#pg-spec'), host => { if (!S) return;
@@ -169,7 +196,7 @@ function mountPlayground(root, P) {
     let lo = Infinity, hi = -Infinity; for (const a of ys) for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const F = frame(host, { height: host.clientWidth < 520 ? 200 : 250, x: { min: WL[0], max: WL[n - 1], label: '' }, y: !autoY.checked ? { min: 0, max: 1.02, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], label: 'normalised flux' }   // locked: 0-1 (a little headroom for the continuum)
       : { min: Math.max(0, lo - 0.04), max: Math.min(1.15, hi + 0.04), label: 'normalised flux', n: 5 }, margin: { b: 22 }, aria: 'Emulated spectrum' });
-    for (const l of CAT) vline(F, l);
+    for (const l of E.marks) vline(F, l);
     const ser = [];
     if (S.cmp) { line(F, wl, Array.from(S.cmp.full), 'var(--ink-3)', 1.3, { 'stroke-dasharray': '4 3' }); ser.push({ xs: wl, ys: Array.from(S.cmp.full), color: 'var(--ink-3)', name: P.compare.short }); }
     line(F, wl, Array.from(S.r.full), 'var(--ink)', 1.5); ser.unshift({ xs: wl, ys: Array.from(S.r.full), color: 'var(--ink)', name: `all ${K}` });
@@ -193,10 +220,14 @@ function mountPlayground(root, P) {
     pointHover(F, pts, Math.max(12, F.pw / K)); });
 
   function update() {
-    if (tie) { split.forEach(i => { inputs[i].disabled = nums[i].disabled = tie.checked; if (tie.checked) inputs[i].value = inputs[ia].value; }); }
+    if (tie) { tied.forEach(i => { inputs[i].disabled = nums[i].disabled = tie.checked; if (tie.checked) inputs[i].value = aIn.value; });
+      if (virt) { aIn.disabled = aNum.disabled = !tie.checked; if (document.activeElement !== aNum) aNum.value = (+aIn.value).toFixed(2); } }
     const theta = inputs.map(x => +x.value), kk = +kIn.value;
     labels.forEach((lab, i) => { if (document.activeElement !== nums[i]) nums[i].value = theta[i].toFixed(decs[i]); });
     if (document.activeElement !== kNum) kNum.value = kk;
+    const co = q('.pg-co');   // the training grid stops at [C/Fe] - [O/Fe] = coMax (C/O about 1.6)
+    if (co) { const d = theta[iC] - theta[iO]; co.hidden = d <= coMax + 1e-9;
+      co.textContent = `[C/Fe] − [O/Fe] = ${d.toFixed(2)}, past the training grid's limit of ${coMax}: carbon-star territory, where the emulator is guessing.`; }
     const t0 = performance.now(); const r = emulate(E, theta, kk); const ms = performance.now() - t0;
     const c = cmp && cmp.checked ? emulate(C, theta.slice(0, C.lo.length), C.K) : null;
     let se = 0, sc = 0; for (let p = 0; p < n; p++) { se += (r.part[p] - r.full[p]) ** 2; if (c) sc += (c.full[p] - r.full[p]) ** 2; }
@@ -212,8 +243,9 @@ function mountPlayground(root, P) {
   }
   root.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
     const p = P.presets[+b.dataset.preset].theta; inputs.forEach((x, i) => { x.value = p[i]; });
+    if (virt) aIn.value = p[tied[0]];
     root.querySelectorAll('[data-preset]').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false')); update(); }));
-  inputs.concat([kIn]).forEach(x => x.addEventListener('input', () => {
+  inputs.concat([kIn], virt ? [aIn] : []).forEach(x => x.addEventListener('input', () => {
     if (x !== kIn) root.querySelectorAll('[data-preset]').forEach(o => o.setAttribute('aria-pressed', 'false')); update(); }));
   // a typed value is clamped to the slider's range and rounded to its nearest step, then handled like a drag
   function commit(num, slider, dec) {
@@ -224,18 +256,35 @@ function mountPlayground(root, P) {
     slider.dispatchEvent(new Event('input'));
     num.value = (+slider.value).toFixed(dec);
   }
-  nums.concat([kNum]).forEach((num, j) => {
-    const slider = j < nums.length ? inputs[j] : kIn, dec = j < nums.length ? decs[j] : 0;
+  labels.map((_, i) => [nums[i], inputs[i], decs[i]]).concat([[kNum, kIn, 0]], virt ? [[aNum, aIn, 2]] : []).forEach(([num, slider, dec]) => {
     num.addEventListener('change', () => commit(num, slider, dec));
     num.addEventListener('keydown', e => { if (e.key === 'Enter') num.blur(); }); });
   [tie, cmp].forEach(x => x && x.addEventListener('change', update));
   autoY.addEventListener('change', () => drawSpec());
+  // the arm toggle: fetch an arm the first time it is picked, then swap the model under the same labels
+  const armTitle = () => { const t = q('.pg-arm-title'); if (t) t.textContent = arms.find(a => a.key === cur).title; };
+  let busy = false;
+  root.querySelectorAll('[data-arm]').forEach(b => b.addEventListener('click', async () => {
+    const a = arms.find(x => x.key === b.dataset.arm); if (busy || a.key === cur) return;
+    if (!models[a.key]) {
+      busy = true; b.setAttribute('aria-busy', 'true'); b.textContent = a.name + ' …';
+      try { models[a.key] = decode(await load(a.file)); }
+      catch (e) { q('.pg-arm-title').textContent = `Could not load the ${a.name.toLowerCase()} arm (${e.message}).`; return; }
+      finally { busy = false; b.removeAttribute('aria-busy'); b.textContent = a.name; }
+    }
+    const atMax = +kIn.value >= K; cur = a.key; useModel(models[cur]);
+    kIn.max = kNum.max = K; kIn.value = atMax ? K : Math.min(+kIn.value, K); q('.pg-kn').textContent = K;
+    root.querySelectorAll('[data-arm]').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    armTitle(); emulate(E, inputs.map(x => +x.value), K); update(); }));
+  if (arms) armTitle();
   emulate(E, P.presets[d0].theta, K);   // warm-up, so the displayed timing is not the first (slow) call
   update();
 }
 
-const root = document.getElementById('play-root');
-fetch(root.dataset.src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(P => mountPlayground(root, P))
+const root = document.getElementById('play-root'), src = new URL(root.dataset.src, location.href);
+const get = u => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+// another arm's file sits beside the first and takes its ?v= (so a deploy never mixes old and new files)
+const load = file => { const u = new URL(file, src); u.search = src.search; return get(u); };
+get(src).then(P => mountPlayground(root, P, load))
   .catch(e => { root.innerHTML = '<p class="loading">Could not load the emulator data (' + e.message + ').</p>'; });
 })();
