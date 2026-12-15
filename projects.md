@@ -34,7 +34,7 @@ permalink: /projects/
 <p class="topic-num">03</p>
 <div>
 <h2>Spectrum Emulator</h2>
-<p>An interactive version of the neural-network emulator I use to fit AAOmega spectra. It stands in for the spectral synthesis code Korg: change the stellar labels and watch the spectrum, its principal components and the network's outputs respond, live in your browser.</p>
+<p>An interactive version of the PCA based neural-network emulator I use to fit AAOmega spectra. It stands in for the spectral synthesis code Korg: change the stellar labels and watch the spectrum, its principal components and the network's outputs respond.</p>
 <p class="topic-link"><a href="{{ '/emulator/' | relative_url }}">Try the emulator here →</a></p>
 </div>
 </article>

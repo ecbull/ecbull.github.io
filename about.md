@@ -27,7 +27,7 @@ permalink: /about/
     </div>
     <img
         src="{{ '/assets/images/me_aat.jpeg' | relative_url }}"
-        alt="Picture of Ethan Bull next to the sign to the entrance of VISTA"
+        alt="Picture of Ethan Bull in front of the AAT"
         class="about-photo"
     >
 </div>

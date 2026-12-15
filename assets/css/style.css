@@ -173,25 +173,27 @@ sup {
     color: var(--heading);
 }
 
-nav {
+/* The header's menu. :where() keeps these rules off other <nav>s (the links at the foot of Research and
+   Publications) without raising their specificity, so .nav-dropdown-menu a still overrides them. */
+:where(.site-header) nav {
     display: flex;
     align-items: center;
     gap: 28px;
     font-size: 15px;
 }
 
-nav a {
+:where(.site-header) nav a {
     color: var(--text);
     text-decoration: none;
     padding: 10px 0;
 }
 
-nav a:hover,
-nav a[aria-current="page"] {
+:where(.site-header) nav a:hover,
+:where(.site-header) nav a[aria-current="page"] {
     color: var(--heading);
 }
 
-nav a[aria-current="page"] {
+:where(.site-header) nav a[aria-current="page"] {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 6px;
@@ -1393,7 +1395,7 @@ hr {
         display: block;
     }
 
-    nav {
+    :where(.site-header) nav {
         display: none;
         position: absolute;
         top: 100%;
@@ -1412,11 +1414,11 @@ hr {
         border-radius: 8px;
     }
 
-    nav.open {
+    :where(.site-header) nav.open {
         display: flex;
     }
 
-    nav a {
+    :where(.site-header) nav a {
         padding: 9px 5px;
         text-align: right;
     }

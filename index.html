@@ -36,7 +36,7 @@ try {
     <!-- A live spectrum from the emulator: precomputed by _scripts/home_spectra.py into _data/home_spectra.json -->
     <section class="spectrum" id="spectrum" aria-label="Interactive spectrum">
         <div class="spectrum-head">
-            <p class="kicker">Ca II triplet · 8440–8785 Å · emulated, not observed</p>
+            <p class="kicker">Ca II triplet · 8440-8785 Å · emulated</p>
             <div class="star-chips" role="group" aria-label="Example stars" hidden>
                 {%- for star in spec.stars %}
                 <button class="star-chip" type="button" data-star="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ star.name }}</button>
@@ -66,7 +66,7 @@ try {
         </div>
         <div class="spectrum-foot">
             <p class="star-meta">{{ first.meta }}</p>
-            <p>A live spectrum from my neural-network emulator of Korg. Pick a star, or <a href="{{ '/emulator/' | relative_url }}">tune all eleven labels →</a></p>
+            <p>A live spectrum from my neural-network emulator of Korg. Pick a star, or <a href="{{ '/emulator/' | relative_url }}">tune all eleven labels yourself→</a></p>
         </div>
     </section>
 
@@ -80,7 +80,7 @@ try {
     <div class="interests-body">
         <p class="statement">
             I want spectral analysis to be faster and more robust, using data-driven models like
-            <em>The Cannon</em>, and to do Galactic archaeology on the biggest spectroscopic surveys.
+            <em>The Cannon</em>, and to do Galactic Archaeology with the biggest spectroscopic surveys.
         </p>
         <p class="more">
             I also use statistical methods such as PCA and t-SNE to find structure in survey data.
@@ -107,7 +107,7 @@ try {
             <span class="work-num">02</span>
             <span>
                 <span class="work-title">Spectrum emulator</span>
-                <span class="work-desc">A neural network standing in for the Korg synthesis code, running live in your browser.</span>
+                <span class="work-desc">A neural network standing in for the Korg synthesis code, in your browser.</span>
             </span>
             <span class="work-meta">Neural net · PCA · Korg<br>Live demo</span>
             <span class="work-arrow" aria-hidden="true">→</span>
