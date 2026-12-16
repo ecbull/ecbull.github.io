@@ -56,7 +56,7 @@ permalink: /research/
 <p>I replicate the known relationship between stellar host metallicity, and total mass of hosted planets. I find that stars that host at least one planet, but do not host any planets of mass less than 30 Earth masses have statistically different chemical signatures to those that do.</p>
 </div>
 </div>
-<p class="topic-link"><a href="{{ '/publications/#exoplanet-paper' | relative_url }}">Read the paper →</a></p>
+<p class="topic-link"><a href="{{ '/publications/#exoplanet-paper' | relative_url }}">Paper in prep →</a></p>
 </div>
 </article>
 
@@ -73,7 +73,7 @@ permalink: /research/
 <p class="topic-num">04</p>
 <div>
 <h2>Pulsation Modes of the Beta Cephei Star HD 111123</h2>
-<p>Spectroscopic modelling of Beta Cephei type pulsator HD 111123 to determine pulsations modes and frequencies.</p>
+<p>Spectroscopic modelling of Beta Cephei type pulsator HD 111123 to determine pulsation modes and frequencies.</p>
 </div>
 </article>
 

@@ -9,14 +9,14 @@ permalink: /projects/
 <p class="topic-num">01</p>
 <div>
 <h2>ReMUS</h2>
-<p>ReMUS is an echelle reduction program built to reduce echelle spectra taken from the Macquarie Unversity Teaching and Learning spectrograph. While it is build for this spectrograph, it in theory should be able to be configured for many one-shot echelle spectrographs (assuming the grating angle and echelle groove density are known).</p>
+<p>ReMUS is an echelle reduction program built to reduce echelle spectra taken from the Macquarie University Teaching and Learning spectrograph. While it is built for this spectrograph, it in theory should be able to be configured for many one-shot echelle spectrographs (assuming the grating angle and echelle groove density are known).</p>
 <p>ReMUS currently does order tracing, time-based interpolated wavelength calibration, and an attempt at cosmic ray removal.</p>
 <p>Future features planned include:</p>
 <ul>
     <li>Flat-fielding, with white light calibrations</li>
     <li>Order merging (See <a href="#deianira">Deianira</a>)</li>
 </ul>
-<p class="topic-link"><a href="https://github.com/iBexal/ReMUS">Check ReMUS out here! ↗</a></p>
+<p class="topic-link"><a href="https://github.com/ecbull/ReMUS">Check ReMUS out here! ↗</a></p>
 </div>
 </article>
 

@@ -65,7 +65,7 @@
             <p class="kicker">{% if page.url == '/' %}04 — {% endif %}Find me</p>
             <div class="footer-links">
                 {%- for link in site.links %}
-                <a href="{{ link.url }}">{{ link.name }}</a>
+                <a href="{{ link.url | relative_url }}"{% if link.download %} download{% endif %}>{{ link.name }}</a>
                 {%- endfor %}
             </div>
         </div>

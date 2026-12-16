@@ -28,7 +28,7 @@ try {
         </p>
         <div class="hero-links">
             {%- for link in site.links %}
-            <a href="{{ link.url }}">{{ link.name }} ↗</a>
+            <a href="{{ link.url | relative_url }}"{% if link.download %} download{% endif %}>{{ link.name }} {% if link.download %}↓{% else %}↗{% endif %}</a>
             {%- endfor %}
         </div>
     </div>
@@ -133,7 +133,7 @@ try {
     <div class="so-far">
         <div class="so-far-item">
             <p class="so-far-when">2019 — 2023</p>
-            <p class="so-far-what">BSc (Hons) in Astronomy</p>
+            <p class="so-far-what">BSc (Hons) in Astronomy, First Class</p>
             <p class="so-far-where">University of Canterbury</p>
         </div>
         <div class="so-far-item">
@@ -143,7 +143,7 @@ try {
         </div>
         <div class="so-far-item">
             <p class="so-far-when">2024 — 2025</p>
-            <p class="so-far-what">MSc in Astronomy</p>
+            <p class="so-far-what">MSc in Astronomy, Distinction</p>
             <p class="so-far-where">University of Canterbury</p>
         </div>
         <div class="so-far-item">

@@ -1,7 +1,7 @@
 title: "Ethan Bull"
 description: "Understanding the formation and evolution of the Milky Way using stellar spectroscopy and machine learning."
 
-repository: ibexal/ibexal.github.io
+repository: ecbull/ecbull.github.io
 
 theme: null
 
@@ -10,15 +10,18 @@ header_pages:
   - research.md
   - publications.md
 
-# Contact links: shown in the homepage hero and in every page's footer.
+# Contact links: shown in the homepage hero and in every page's footer. `download: true` saves the file instead of opening it.
 links:
   - name: Email
     url: mailto:ethan.bull@hdr.mq.edu.au
   - name: GitHub
-    url: https://github.com/iBexal
+    url: https://github.com/ecbull
   - name: ORCID
     url: https://orcid.org/0009-0000-5954-1862
   - name: Scholar
     url: https://scholar.google.com/citations?user=EMgR0bcAAAAJ&hl=en
   - name: LinkedIn
     url: https://www.linkedin.com/in/ethan-bull-281878246/
+  - name: CV
+    url: /assets/Ethan_Bull_CV.pdf
+    download: true
